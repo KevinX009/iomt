@@ -16,17 +16,18 @@ import {
 
 
 export default function AnalyticsPage() {
-    const { data } = useData();
-    const chartData = data.reduce((acc: any, curr: any) => {
+    const { patients } = useData();
+    const scans = patients.flatMap((patient: any) => patient.scans ?? []);
+    const chartData = scans.reduce((acc: any, curr: any) => {
         const existing = acc.find((d: any) => d.name === curr.day);
 
         if (existing) {
-            existing.scans += curr.scans;
+            existing.scans += 1;
             existing.anomalies += curr.anomalies;
         } else {
             acc.push({
                 name: curr.day,
-                scans: curr.scans,
+                scans: 1,
                 anomalies: curr.anomalies,
             });
         }
@@ -58,7 +59,7 @@ export default function AnalyticsPage() {
                 <h2 className="font-semibold mb-4">Anomalies Detected</h2>
 
                 <ResponsiveContainer width="100%" height={300}>
-                    <BarChart data={data}>
+                    <BarChart data={chartData}>
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="name" />
                         <YAxis />

@@ -14,12 +14,23 @@ type Patient = {
     scans: Scan[];
 };
 
-const DataContext = createContext<any>(null);
+type PatientInput = {
+    patientId: string;
+    age: string;
+    sex: string;
+};
+
+type DataContextType = {
+    patients: Patient[];
+    addScanToPatient: (patientData: PatientInput, scan: Scan) => void;
+};
+
+const DataContext = createContext<DataContextType | null>(null);
 
 export function DataProvider({ children }: { children: React.ReactNode }) {
     const [patients, setPatients] = useState<Patient[]>([]);
 
-    const addScanToPatient = (patientData: any, scan: Scan) => {
+    const addScanToPatient = (patientData: PatientInput, scan: Scan) => {
         setPatients((prev: Patient[]) => {
             const existing = prev.find(p => p.id === patientData.patientId);
 
@@ -52,4 +63,10 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     );
 }
 
-export const useData = () => useContext(DataContext);
+export const useData = () => {
+    const context = useContext(DataContext);
+    if (!context) {
+        throw new Error("useData must be used within DataProvider");
+    }
+    return context;
+};
